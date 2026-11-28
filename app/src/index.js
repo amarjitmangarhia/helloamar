@@ -1,5 +1,6 @@
 // helloamar email gate: visitor verifies email with a 6-digit code, then the owner approves at /admin.
 import { handleSeo } from './seo.js';
+import { handleSlides } from './slides.js';
 const enc = new TextEncoder();
 const MIN = 60000, DAY = 86400000;
 let ready = null;
@@ -168,6 +169,8 @@ export default {
       }
       const seo = handleSeo(p, env);
       if (seo) return seo;
+      const slide = await handleSlides(request, env, admin, p, getSession);
+      if (slide) return slide;
       if (p.startsWith('/api/admin/')) return await adminApi(request, env, admin, p);
       if (p === '/admin') return page(env, request, '/admin.html');
       if (p === '/') {
