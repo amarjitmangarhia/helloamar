@@ -4,15 +4,17 @@ let ready = null;
 
 function init(db) {
   if (!ready) {
-    ready = db.prepare('CREATE TABLE IF NOT EXISTS slide_images (slot INTEGER PRIMARY KEY, mime TEXT, data TEXT, updated INTEGER)').run()
-      .catch(e => { ready = null; throw e; });
+    ready = db.batch([
+      db.prepare('CREATE TABLE IF NOT EXISTS slide_images (slot INTEGER PRIMARY KEY, mime TEXT, data TEXT, updated INTEGER)'),
+      db.prepare('CREATE TABLE IF NOT EXISTS slide_captions (slot INTEGER PRIMARY KEY, text TEXT)'),
+    ]).catch(e => { ready = null; throw e; });
   }
   return ready;
 }
 
 export async function handleSlides(request, env, admin, p, getSession) {
   const m = p.match(/^\/img\/slide\/([1-4])$/);
-  const mine = m || p === '/api/admin/slides' || p === '/api/admin/slide' || p === '/api/admin/slide/remove';
+  const mine = m || p === '/api/admin/slides' || p === '/api/admin/slide' || p === '/api/admin/slide/remove' || p === '/api/slide-captions' || p === '/api/admin/slide/caption';
   if (!mine) return null;
   await init(env.DB);
   const s = await getSession(request, env);
@@ -30,12 +32,28 @@ export async function handleSlides(request, env, admin, p, getSession) {
     return new Response(bin, { headers: { ...h, 'content-type': r.mime } });
   }
 
+  if (p === '/api/slide-captions' && request.method !== 'POST') {
+    if (!member) return J({ error: 'Not allowed.' }, 403);
+    const { results } = await env.DB.prepare('SELECT slot, text FROM slide_captions ORDER BY slot').all();
+    return J({ items: results });
+  }
+
   if (!isAdmin) return J({ error: 'Not allowed.' }, 403);
   const post = request.method === 'POST';
 
   if (p === '/api/admin/slides' && !post) {
     const { results } = await env.DB.prepare('SELECT slot, updated FROM slide_images ORDER BY slot').all();
-    return J({ items: results });
+    const cr = await env.DB.prepare('SELECT slot, text FROM slide_captions').all();
+    const captions = {}; cr.results.forEach(r => { captions[r.slot] = r.text; });
+    return J({ items: results, captions });
+  }
+  if (p === '/api/admin/slide/caption' && post) {
+    const b = await request.json().catch(() => ({}));
+    const slot = Number(b.slot);
+    if (![1, 2, 3, 4].includes(slot)) return J({ error: 'Bad slide.' }, 400);
+    const text = String(b.text == null ? '' : b.text).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 60);
+    await env.DB.prepare('INSERT INTO slide_captions (slot, text) VALUES (?,?) ON CONFLICT(slot) DO UPDATE SET text = excluded.text').bind(slot, text).run();
+    return J({ ok: true });
   }
   if (p === '/api/admin/slide' && post) {
     const b = await request.json().catch(() => ({}));

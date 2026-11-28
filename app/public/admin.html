@@ -122,6 +122,7 @@ async function images() {
   const r = await api('/api/admin/slides');
   if (!r.ok) { $('#view').innerHTML = '<p class="hint">Could not load images.</p>'; return; }
   const have = {}; r.d.items.forEach(i => have[i.slot] = i.updated);
+  const caps = r.d.captions || {};
   $('#view').innerHTML = '<p class="hint">Landscape photos work best, at least 1920 × 1080. Phones crop the sides, so keep faces near the middle. Big files are shrunk for you.</p>';
   NAMES.forEach((n, i) => {
     const slot = i + 1, d = document.createElement('div'); d.className = 'item'; d.style.flexWrap = 'wrap'; d.style.gap = '12px';
@@ -148,6 +149,13 @@ async function images() {
       rm.onclick = async () => { if (confirm('Go back to the default picture?')) { await api('/api/admin/slide/remove', { slot }); toast('Removed.'); images(); } };
       bt.append(rm);
     }
+    const cl = document.createElement('label'); cl.className = 'lab'; cl.style.display = 'block'; cl.style.marginTop = '10px'; cl.textContent = 'Caption (leave empty for no caption)';
+    const ci = document.createElement('input'); ci.type = 'text'; ci.maxLength = 60;
+    ci.value = Object.prototype.hasOwnProperty.call(caps, slot) ? caps[slot] : n;
+    ci.style.cssText = 'width:100%;padding:8px 10px;border:1px solid #b9c2cf;border-radius:6px;font-size:14px;margin:4px 0 8px';
+    const cs = document.createElement('button'); cs.className = 'btn sm'; cs.textContent = 'Save caption';
+    cs.onclick = async () => { const x = await api('/api/admin/slide/caption', { slot, text: ci.value }); toast(x.ok ? 'Caption saved.' : (x.d.error || 'Could not save.')); };
+    bt.append(cl, ci, cs);
     d.append(t, bt); $('#view').append(d);
   });
 }
