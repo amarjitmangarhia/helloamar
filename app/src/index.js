@@ -1,6 +1,7 @@
 // helloamar email gate: visitor verifies email with a 6-digit code, then the owner approves at /admin.
 import { handleSeo } from './seo.js';
 import { handleSlides } from './slides.js';
+import { logVisit, handleVisits } from './visits.js';
 const enc = new TextEncoder();
 const MIN = 60000, DAY = 86400000;
 let ready = null;
@@ -171,10 +172,13 @@ export default {
       if (seo) return seo;
       const slide = await handleSlides(request, env, admin, p, getSession);
       if (slide) return slide;
+      const vis = await handleVisits(request, env, admin, p, getSession);
+      if (vis) return vis;
       if (p.startsWith('/api/admin/')) return await adminApi(request, env, admin, p);
       if (p === '/admin') return page(env, request, '/admin.html');
       if (p === '/') {
         const s = await getSession(request, env);
+        if (!(s && s.admin === 1 && s.email === admin)) await logVisit(request, env, url);
         return page(env, request, s && s.status === 'approved' ? '/site.html' : '/gate.html');
       }
       return new Response('Not found', { status: 404 });

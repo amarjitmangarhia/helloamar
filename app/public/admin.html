@@ -98,10 +98,10 @@ $('#go').onclick = async () => {
 let tab = 'req';
 const NAMES = ['Notes', 'About', 'Featured', 'Request access'];
 function tabs() {
-  $('#tabs').innerHTML = [['img', 'Images'], ['req', 'Requests']].map(([k, l]) => `<button class="tab${tab === k ? ' on' : ''}" data-t="${k}">${l}</button>`).join('');
+  $('#tabs').innerHTML = [['img', 'Images'], ['vis', 'Visitors'], ['req', 'Requests']].map(([k, l]) => `<button class="tab${tab === k ? ' on' : ''}" data-t="${k}">${l}</button>`).join('');
   document.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
 }
-function draw() { tabs(); tab === 'img' ? images() : requests(); }
+function draw() { tabs(); tab === 'img' ? images() : tab === 'vis' ? visitors() : requests(); }
 async function start() {
   const r = await api('/api/admin/list');
   if (!r.ok) { $('#login').hidden = false; $('#app').hidden = true; $('#msg').textContent = 'Sign in as the admin email.'; step = 0; $('#go').textContent = 'Send code'; return; }
@@ -158,6 +158,49 @@ async function images() {
     bt.append(cl, ci, cs);
     d.append(t, bt); $('#view').append(d);
   });
+}
+async function visitors() {
+  const r = await api('/api/admin/visits');
+  if (!r.ok) { $('#view').innerHTML = '<p class="hint">Could not load visitors.</p>'; return; }
+  const rows = r.d.items; let filter = 'all';
+  const view = $('#view');
+  const mk = (tag, css, text) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; };
+  function render() {
+    view.innerHTML = '';
+    const rs = rows.filter(x => filter === 'all' || x.src === filter);
+    const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    const today = rs.filter(x => x.at >= t0.getTime()).length;
+    const week = rs.filter(x => x.at >= Date.now() - 7 * 864e5).length;
+    const ig = rs.length ? Math.round(rs.filter(x => x.inapp).length * 100 / rs.length) : 0;
+    const cities = {}; rs.forEach(x => { if (x.city) cities[x.city] = (cities[x.city] || 0) + 1; });
+    const top = Object.keys(cities).sort((a, b) => cities[b] - cities[a])[0] || '-';
+    view.append(mk('p', '', 'Everyone who opens the home page is logged here, whether or not they get through the gate. Use tagged links: helloamar.com/?src=insta-bio and helloamar.com/?src=insta-story. Your own visits as admin are not logged.')); view.lastChild.className = 'hint';
+    const grid = mk('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0');
+    [[today, 'Visits today'], [week, 'Last 7 days'], [ig + '%', 'Opened inside Instagram'], [top, 'Top city']].forEach(([n, l]) => {
+      const c = mk('div', 'background:#e3e8ee;border-radius:10px;padding:12px'); c.append(mk('b', 'display:block;font-size:24px', String(n)), mk('span', 'font-size:12px;color:#5b6676', l)); grid.append(c);
+    });
+    view.append(grid);
+    const srcs = ['all'].concat([...new Set(rows.map(x => x.src))]);
+    const chips = mk('div', 'display:flex;gap:8px;flex-wrap:wrap;margin:10px 0');
+    srcs.forEach(s => { const b = mk('button', '', s === 'all' ? 'All links' : s); b.className = 'tab' + (filter === s ? ' on' : ''); b.onclick = () => { filter = s; render(); }; chips.append(b); });
+    view.append(chips);
+    const wrap = mk('div', 'overflow-x:auto;background:#e3e8ee;border-radius:10px');
+    const tb = document.createElement('table'); tb.style.cssText = 'width:100%;border-collapse:collapse;font-size:13px;min-width:560px';
+    const head = document.createElement('tr');
+    ['When', 'City', 'Phone', 'In Instagram app', 'Link tag'].forEach(h => head.append(mk('th', 'text-align:left;padding:10px 12px;font-size:12px;color:#5b6676', h)));
+    tb.append(head);
+    rs.slice(0, 200).forEach(x => {
+      const tr = document.createElement('tr');
+      const place = [x.city, x.region || x.country].filter(Boolean).join(', ') || 'Unknown';
+      [new Date(x.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), place, x.device, x.inapp ? 'Yes' : 'No', x.src].forEach(v => tr.append(mk('td', 'padding:10px 12px;border-top:1px solid #b9c2cf;white-space:nowrap', v)));
+      tb.append(tr);
+    });
+    wrap.append(tb); view.append(wrap);
+    if (!rs.length) view.append(mk('p', 'margin-top:10px', 'No visits yet.')); view.lastChild.className = 'hint';
+    const note = mk('p', 'margin-top:12px', 'Stored: time, city, region, country, device type, link tag. Not stored: IP address, name, phone number. Entries older than 90 days are deleted automatically. City is approximate.'); note.className = 'hint'; view.append(note);
+    const csv = mk('a', 'display:inline-block;margin-top:8px;text-decoration:none', 'Download as CSV'); csv.className = 'btn sm'; csv.href = '/api/admin/visits.csv'; view.append(csv);
+  }
+  render();
 }
 async function requests() {
   const r = await api('/api/admin/list');
