@@ -95,69 +95,16 @@ $('#go').onclick = async () => {
 };
 
 // ---- app: Images + Requests ----
-let tab = 'req';
-const NAMES = ['Notes', 'About', 'Featured', 'Request access'];
+let tab = 'vis';
 function tabs() {
-  $('#tabs').innerHTML = [['img', 'Images'], ['vis', 'Visitors'], ['req', 'Requests']].map(([k, l]) => `<button class="tab${tab === k ? ' on' : ''}" data-t="${k}">${l}</button>`).join('');
+  $('#tabs').innerHTML = [['vis', 'Visitors'], ['req', 'Requests']].map(([k, l]) => `<button class="tab${tab === k ? ' on' : ''}" data-t="${k}">${l}</button>`).join('');
   document.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
 }
-function draw() { tabs(); tab === 'img' ? images() : tab === 'vis' ? visitors() : requests(); }
+function draw() { tabs(); tab === 'vis' ? visitors() : requests(); }
 async function start() {
   const r = await api('/api/admin/list');
   if (!r.ok) { $('#login').hidden = false; $('#app').hidden = true; $('#msg').textContent = 'Sign in as the admin email.'; step = 0; $('#go').textContent = 'Send code'; return; }
   $('#login').hidden = true; $('#app').hidden = false; draw();
-}
-async function shrink(f) {
-  const bm = await createImageBitmap(f);
-  const sc = Math.min(1, 1920 / bm.width), W = Math.round(bm.width * sc), H = Math.round(bm.height * sc);
-  const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(bm, 0, 0, W, H);
-  for (const q of [0.85, 0.75, 0.65, 0.55]) {
-    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', q));
-    const data = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
-    if (data.length < 1400000) return data;
-  }
-  return null;
-}
-async function images() {
-  const r = await api('/api/admin/slides');
-  if (!r.ok) { $('#view').innerHTML = '<p class="hint">Could not load images.</p>'; return; }
-  const have = {}; r.d.items.forEach(i => have[i.slot] = i.updated);
-  const caps = r.d.captions || {};
-  $('#view').innerHTML = '<p class="hint">Landscape photos work best, at least 1920 × 1080. Phones crop the sides, so keep faces near the middle. Big files are shrunk for you.</p>';
-  NAMES.forEach((n, i) => {
-    const slot = i + 1, d = document.createElement('div'); d.className = 'item'; d.style.flexWrap = 'wrap'; d.style.gap = '12px';
-    const t = document.createElement('div');
-    const th = document.createElement('div'); th.style.cssText = 'width:220px;max-width:100%;aspect-ratio:16/9;border-radius:6px;background:#d5dbe3 center/cover no-repeat;margin-bottom:8px';
-    if (have[slot]) th.style.backgroundImage = 'url(/img/slide/' + slot + '?v=' + have[slot] + ')';
-    const h = document.createElement('strong'); h.textContent = 'Slide ' + slot + ' · ' + n;
-    const m = document.createElement('span'); m.className = 'm'; m.textContent = have[slot] ? 'Your photo' : 'Using the default picture';
-    t.append(th, h, m);
-    const bt = document.createElement('div');
-    const up = document.createElement('label'); up.className = 'btn sm'; up.textContent = have[slot] ? 'Replace photo' : 'Upload photo';
-    const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/jpeg,image/png,image/webp'; fi.hidden = true;
-    fi.onchange = async () => {
-      const f = fi.files[0]; if (!f) return;
-      toast('Uploading…');
-      let data = null; try { data = await shrink(f); } catch {}
-      if (!data) { toast('Could not use that image.'); return; }
-      const x = await api('/api/admin/slide', { slot, mime: 'image/jpeg', data });
-      toast(x.ok ? 'Saved.' : (x.d.error || 'Could not save.')); images();
-    };
-    up.append(fi); bt.append(up, ' ');
-    if (have[slot]) {
-      const rm = document.createElement('button'); rm.className = 'btn sm'; rm.textContent = 'Remove';
-      rm.onclick = async () => { if (confirm('Go back to the default picture?')) { await api('/api/admin/slide/remove', { slot }); toast('Removed.'); images(); } };
-      bt.append(rm);
-    }
-    const cl = document.createElement('label'); cl.className = 'lab'; cl.style.display = 'block'; cl.style.marginTop = '10px'; cl.textContent = 'Caption (leave empty for no caption)';
-    const ci = document.createElement('input'); ci.type = 'text'; ci.maxLength = 60;
-    ci.value = Object.prototype.hasOwnProperty.call(caps, slot) ? caps[slot] : n;
-    ci.style.cssText = 'width:100%;padding:8px 10px;border:1px solid #b9c2cf;border-radius:6px;font-size:14px;margin:4px 0 8px';
-    const cs = document.createElement('button'); cs.className = 'btn sm'; cs.textContent = 'Save caption';
-    cs.onclick = async () => { const x = await api('/api/admin/slide/caption', { slot, text: ci.value }); toast(x.ok ? 'Caption saved.' : (x.d.error || 'Could not save.')); };
-    bt.append(cl, ci, cs);
-    d.append(t, bt); $('#view').append(d);
-  });
 }
 async function visitors() {
   const r = await api('/api/admin/visits');
