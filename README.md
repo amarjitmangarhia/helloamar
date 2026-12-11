@@ -10,7 +10,7 @@
 
 [![Portfolio](https://img.shields.io/badge/PORTFOLIO-000000?style=flat-square&logo=googlechrome&logoColor=white)](https://helloamar.com)
 [![GitHub](https://img.shields.io/badge/GITHUB-ffffff?style=flat-square&logo=github&logoColor=black)](https://github.com/amarjitmangarhia)
-[![Open to work](https://img.shields.io/badge/OPEN_TO_WORK-000000?style=flat-square)](https://helloamar.com/contact)
+[![Open to work](https://img.shields.io/badge/OPEN_TO_WORK-000000?style=flat-square)](https://github.com/amarjitmangarhia)
 
 </div>
 
@@ -22,14 +22,14 @@
 
 ### `01 / NOW`
 
-Building **helloamar** — a portfolio of interactive 3D pieces.
+Starting from zero. Building in public, one project at a time.
 
 </td>
 <td width="33%" valign="top">
 
-### `02 / FOCUS`
+### `02 / RESET`
 
-Front-end development, motion, shaders and clean minimal design.
+Projects — **00**. All old projects deleted. Clean slate.
 
 </td>
 <td width="33%" valign="top">
@@ -53,15 +53,14 @@ Front-end developer roles and interesting collaborations.
 
 ---
 
-### `SELECTED WORK`
+### `PROJECTS`
 
-| # | Project | What it is |
+| # | Project | Status |
 |:--|:--|:--|
-| 01 | **[helloamar](https://github.com/amarjitmangarhia/helloamar)** | Personal portfolio — 7 interactive 3D pieces in one site |
-| 02 | **Cosmic Zoom / Black Hole** | Space, scale and a ray-traced black hole shader |
-| 03 | **The Deep / Weather Globe** | Ocean depth story and a live weather globe |
-| 04 | **Fermi Paradox** | Interactive story about life in the universe |
-| 05 | **Pyramid Builder / Particle Type** | Build a pyramid, type with particles |
+| 01 | **Project 01 — to be built** | `Not started` |
+| 02 | — | `Empty slot` |
+| 03 | — | `Empty slot` |
+| 04 | — | `Empty slot` |
 
 ---
 
