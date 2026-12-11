@@ -1,95 +1,549 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>helloamar</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>AMAR — helloamar</title>
+<meta name="description" content="Amar — front-end developer. Starting from zero: Project 01 is next. React, TypeScript, Three.js." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
-:root{--bg:#fff;--ink:#111}
-html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
-canvas{position:fixed;inset:0;display:block;touch-action:none;cursor:crosshair}
-h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  /* ============================================================
+     CONFIG — edit everything from here.
+     Colours, line weight, spacing, type. One place.
+     ============================================================ */
+  :root{
+    --bg:#ffffff;
+    --fg:#0a0a0a;
+    --muted:#6b6b6b;
+    --line:#0a0a0a;
+    --grid:rgba(10,10,10,.07);
+    --line-w:1.5px;
+    --pad:clamp(18px,4vw,44px);
+    --font:"Archivo",Helvetica,Arial,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#0a0a0a; --fg:#f5f5f5; --muted:#9a9a9a; --line:#f5f5f5; --grid:rgba(245,245,245,.08); }
+  }
+  html.inverted{ --bg:#0a0a0a; --fg:#f5f5f5; --muted:#9a9a9a; --line:#f5f5f5; --grid:rgba(245,245,245,.08); }
+  @media (prefers-color-scheme:dark){
+    html.inverted{ --bg:#ffffff; --fg:#0a0a0a; --muted:#6b6b6b; --line:#0a0a0a; --grid:rgba(10,10,10,.07); }
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);
+    -webkit-font-smoothing:antialiased;
+    padding:clamp(10px,2vw,22px);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    transition:background .35s ease,color .35s ease;
+  }
+  ::selection{background:var(--fg);color:var(--bg)}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px}
+
+  .frame{border:var(--line-w) solid var(--line);max-width:1440px;margin:0 auto;position:relative}
+  .mono{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+  .muted{color:var(--muted)}
+
+  /* ---------- top bar : boxes in a row ---------- */
+  header.top{display:grid;grid-template-columns:1.4fr 1fr 1fr auto auto;border-bottom:var(--line-w) solid var(--line)}
+  header.top > *{
+    padding:14px 18px;display:flex;align-items:center;gap:10px;min-height:52px;
+    border-right:var(--line-w) solid var(--line);
+  }
+  header.top > *:last-child{border-right:0}
+  .brand{font-weight:900;letter-spacing:-.02em;font-size:19px}
+  .brand span{font-weight:500;color:var(--muted)}
+  .dot{display:inline-block;width:9px;height:9px;background:var(--fg);flex:none;animation:blink 1.6s steps(1) infinite}
+  @keyframes blink{0%,60%{opacity:1}61%,100%{opacity:.15}}
+  .top a,.top button{transition:background .15s,color .15s}
+  .top a:hover,.top button:hover{background:var(--fg);color:var(--bg)}
+  .top a:hover .dot,.top button:hover .dot{background:var(--bg)}
+  #clock{font-variant-numeric:tabular-nums}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;overflow:hidden;
+    background-image:
+      linear-gradient(var(--grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:56px 56px;
+    border-bottom:var(--line-w) solid var(--line);
+  }
+  .hero-meta{
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding:16px var(--pad) 0;
+  }
+  .cross{position:absolute;font-family:var(--mono);font-size:14px;color:var(--muted);pointer-events:none;user-select:none}
+  .cross.tl{top:8px;left:10px}.cross.tr{top:8px;right:10px}
+  .cross.bl{bottom:8px;left:10px}.cross.br{bottom:8px;right:10px}
+
+  h1{
+    margin:0;padding:clamp(26px,5vw,58px) var(--pad) 6px;
+    font-size:clamp(40px,7.2vw,104px);line-height:.96;letter-spacing:-.035em;font-weight:800;
+    max-width:12ch;text-wrap:balance;
+  }
+  h1 .outline{
+    color:transparent;-webkit-text-stroke:2px var(--fg);
+  }
+  .lede{
+    padding:14px var(--pad) 4px;margin:0;max-width:56ch;
+    font-size:clamp(16px,2vw,20px);line-height:1.5;color:var(--muted);font-weight:500;
+  }
+  .lede strong{color:var(--fg);font-weight:700}
+
+  .stage{position:relative;height:clamp(210px,34vw,400px);margin-top:6px}
+  #nameCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+  .stage-hint{
+    position:absolute;right:var(--pad);bottom:14px;display:flex;align-items:center;gap:8px;
+    pointer-events:none;
+  }
+  .stage-hint i{width:8px;height:8px;border:1.5px solid var(--fg);display:block}
+  .stage-tag{position:absolute;left:var(--pad);bottom:14px;pointer-events:none}
+
+  /* ---------- ticker ---------- */
+  .ticker{border-bottom:var(--line-w) solid var(--line);overflow:hidden;background:var(--fg);color:var(--bg)}
+  .ticker-track{display:flex;width:max-content;animation:tick 26s linear infinite}
+  .ticker span{
+    font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    padding:11px 0;white-space:nowrap;
+  }
+  @keyframes tick{to{transform:translateX(-50%)}}
+  .ticker:hover .ticker-track{animation-play-state:paused}
+
+  /* ---------- three boxes ---------- */
+  .boxes{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:var(--line-w) solid var(--line)}
+  .box{padding:26px var(--pad) 30px;border-right:var(--line-w) solid var(--line);min-height:230px;display:flex;flex-direction:column}
+  .box:last-child{border-right:0}
+  .box .num{font-family:var(--mono);font-size:12px;letter-spacing:.16em;display:flex;justify-content:space-between}
+  .box h2{margin:34px 0 10px;font-size:clamp(24px,3vw,34px);letter-spacing:-.025em;line-height:1.05;font-weight:800}
+  .box p{margin:0;color:var(--muted);line-height:1.55;font-size:15.5px;font-weight:500}
+  .box.black{background:var(--fg);color:var(--bg)}
+  .box.black p{color:var(--bg);opacity:.72}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .tags li{
+    list-style:none;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+    border:var(--line-w) solid var(--line);padding:7px 11px;transition:background .15s,color .15s;cursor:default;
+  }
+  .tags{padding:0}
+  .tags li:hover{background:var(--fg);color:var(--bg)}
+  .box .foot{margin-top:auto;padding-top:22px}
+
+  /* ---------- projects : empty, on purpose ---------- */
+  .section-head{
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;
+    padding:34px var(--pad) 20px;
+  }
+  .section-head h2{margin:0;font-size:clamp(30px,4.6vw,54px);letter-spacing:-.03em;font-weight:800;line-height:1}
+  .work-empty{
+    display:grid;grid-template-columns:1.15fr 1fr;
+    border-top:var(--line-w) solid var(--line);
+  }
+  .slot{
+    position:relative;min-height:340px;display:grid;place-items:center;
+    border-right:var(--line-w) solid var(--line);
+    background-image:
+      linear-gradient(var(--grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:56px 56px;
+    padding:36px var(--pad);
+  }
+  .slot-inner{
+    border:1.5px dashed var(--fg);padding:44px 34px;text-align:center;max-width:420px;width:100%;
+  }
+  .slot-inner .big{font-size:clamp(56px,8vw,92px);font-weight:900;letter-spacing:-.04em;line-height:1}
+  .slot-inner .big .outline{color:transparent;-webkit-text-stroke:2px var(--fg)}
+  .slot-inner p{margin:14px 0 0}
+  .work-note{padding:34px var(--pad) 38px;display:flex;flex-direction:column}
+  .work-note h3{margin:0;font-size:clamp(26px,3.6vw,42px);letter-spacing:-.03em;line-height:1.05;font-weight:800}
+  .work-note p{margin:16px 0 0;color:var(--muted);line-height:1.6;font-size:16px;font-weight:500;max-width:46ch}
+  .work-note .foot{margin-top:auto;padding-top:30px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .slots-strip{display:grid;grid-template-columns:repeat(3,1fr);border-top:var(--line-w) solid var(--line)}
+  .slots-strip div{
+    padding:16px var(--pad);border-right:var(--line-w) solid var(--line);
+    display:flex;justify-content:space-between;gap:12px;
+  }
+  .slots-strip div:last-child{border-right:0}
+
+  /* ---------- statement + facts ---------- */
+  .statement{border-top:var(--line-w) solid var(--line);padding:clamp(34px,6vw,72px) var(--pad)}
+  .statement p{
+    margin:0;font-size:clamp(28px,4.8vw,58px);line-height:1.12;letter-spacing:-.03em;font-weight:800;max-width:20ch;
+  }
+  .statement p .outline{color:transparent;-webkit-text-stroke:1.8px var(--fg)}
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:var(--line-w) solid var(--line)}
+  .fact{padding:20px var(--pad) 24px;border-right:var(--line-w) solid var(--line)}
+  .fact:last-child{border-right:0}
+  .fact .k{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .fact .v{margin-top:10px;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+  .fact a.v{display:inline-block;border-bottom:2px solid var(--fg);padding-bottom:2px}
+  .fact a.v:hover{background:var(--fg);color:var(--bg)}
+
+  /* ---------- footer ---------- */
+  footer{border-top:var(--line-w) solid var(--line)}
+  .foot-grid{display:grid;grid-template-columns:1fr auto auto;border-bottom:var(--line-w) solid var(--line)}
+  .foot-grid > *{padding:16px var(--pad);display:flex;align-items:center;min-height:52px;border-right:var(--line-w) solid var(--line)}
+  .foot-grid > *:last-child{border-right:0}
+  .foot-grid a{transition:background .15s,color .15s}
+  .foot-grid a:hover{background:var(--fg);color:var(--bg)}
+  .giant{
+    padding:6px var(--pad) 0;line-height:.82;font-weight:900;letter-spacing:-.045em;
+    font-size:clamp(84px,19.5vw,290px);white-space:nowrap;overflow:hidden;user-select:none;
+  }
+  .giant .outline{color:transparent;-webkit-text-stroke:2.5px var(--fg)}
+
+  /* content is always visible; reveal only adds a gentle settle */
+  .reveal{opacity:1}
+  @media (prefers-reduced-motion:no-preference){
+    .reveal{animation:settle .6s ease both}
+  }
+  @keyframes settle{from{transform:translateY(10px)}to{transform:none}}
+
+  @media (max-width:860px){
+    header.top{grid-template-columns:minmax(0,1fr) auto auto}
+    header.top .hide-m{display:none}
+    header.top > *{padding:12px 12px;min-width:0}
+    .brand{font-size:17px;white-space:nowrap}
+    .brand span{display:none}
+    #clock{font-size:10.5px;letter-spacing:.06em;white-space:nowrap}
+    #invertBtn{font-size:10.5px;letter-spacing:.06em;white-space:nowrap;padding:12px 12px}
+    .boxes{grid-template-columns:1fr}
+    .box{border-right:0;border-bottom:var(--line-w) solid var(--line);min-height:0}
+    .box:last-child{border-bottom:0}
+    .facts{grid-template-columns:1fr 1fr}
+    .fact:nth-child(2){border-right:0}
+    .fact:nth-child(1),.fact:nth-child(2){border-bottom:var(--line-w) solid var(--line)}
+    .work-empty{grid-template-columns:1fr}
+    .slot{border-right:0;border-bottom:var(--line-w) solid var(--line);min-height:260px}
+    .slots-strip div{padding:14px 12px}
+    .foot-grid{grid-template-columns:1fr auto}
+    .foot-grid .hide-m{display:none}
+    .stage-hint{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .ticker-track,.dot{animation:none}
+    .reveal{opacity:1;transform:none;transition:none}
+    *{transition:none !important}
+  }
 </style>
-<meta name="robots" content="noindex">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
-<h1>Amar</h1>
-<canvas id="c" aria-hidden="true"></canvas>
+<div class="frame" id="top">
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="top">
+    <div class="brand">AMAR <span>/ HELLOAMAR</span></div>
+    <div class="mono hide-m">Front-End Developer</div>
+    <div class="mono hide-m"><span class="dot" aria-hidden="true"></span> Open to work</div>
+    <div class="mono" id="clock" aria-label="Current time, Eastern">ET --:--:--</div>
+    <button class="mono" id="invertBtn" type="button" aria-pressed="false" title="Flip black and white">Invert ◐</button>
+  </header>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <span class="cross tl">+</span><span class="cross tr">+</span>
+    <span class="cross bl">+</span><span class="cross br">+</span>
+    <div class="hero-meta mono">
+      <span>Portfolio — Starting from zero</span>
+      <span class="muted">React · TypeScript · Three.js</span>
+    </div>
+
+    <h1>I build interfaces you can <span class="outline">play</span> with.</h1>
+    <p class="lede">Front-end developer working in <strong>React, TypeScript and Three.js</strong>.
+      The old projects are gone — everything here gets rebuilt from scratch, one project at a time.</p>
+
+    <div class="stage">
+      <canvas id="nameCanvas" role="img" aria-label="The name AMAR formed from small black squares that scatter as you move through them"></canvas>
+      <div class="stage-tag mono muted">Fig. 01 — The name, in squares</div>
+      <div class="stage-hint mono muted"><i aria-hidden="true"></i> Move through it</div>
+    </div>
+  </section>
+
+  <!-- ================= TICKER ================= -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
+  <!-- ================= THREE BOXES ================= -->
+  <section class="boxes">
+    <article class="box reveal">
+      <div class="num"><span>01 / NOW</span><span>■</span></div>
+      <h2>Open to work</h2>
+      <p>Looking for a front-end role where the interface is the product — and where a little motion and 3D are welcome, not decoration.</p>
+      <div class="foot mono muted">Status — Available</div>
+    </article>
+
+    <article class="box black reveal">
+      <div class="num"><span>02 / RESET</span><span>□</span></div>
+      <h2>Back to zero</h2>
+      <p>Every old project deleted. No filler, nothing borrowed — each new piece gets built properly, from the first line up.</p>
+      <div class="foot mono">Projects — 00</div>
+    </article>
+
+    <article class="box reveal">
+      <div class="num"><span>03 / STACK</span><span>■</span></div>
+      <h2>The tools</h2>
+      <ul class="tags">
+        <li>React</li><li>TypeScript</li><li>Three.js</li>
+        <li>Vite</li><li>Tailwind CSS</li><li>WebGL</li>
+      </ul>
+      <div class="foot mono muted">Hover a tag — it inverts</div>
+    </article>
+  </section>
+
+  <!-- ================= PROJECTS : EMPTY ================= -->
+  <div class="section-head">
+    <h2>Projects</h2>
+    <span class="mono muted">00 built — Project 01 next</span>
+  </div>
+
+  <section class="work-empty reveal" aria-label="Projects">
+    <div class="slot">
+      <span class="cross tl">+</span><span class="cross tr">+</span>
+      <span class="cross bl">+</span><span class="cross br">+</span>
+      <div class="slot-inner">
+        <div class="big">0<span class="outline">1</span></div>
+        <p class="mono muted">Empty slot</p>
+      </div>
+    </div>
+    <div class="work-note">
+      <h3>Project 01 —<br/>to be built</h3>
+      <p>Nothing here yet, and that is deliberate. The first project gets built from
+        scratch — understood line by line, not copied — and only then does it earn
+        this space.</p>
+      <div class="foot mono">
+        <span><span class="dot" aria-hidden="true"></span>&nbsp; Status — Not started</span>
+        <span class="muted">Next up — 01</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="slots-strip mono muted" aria-hidden="true">
+    <div><span>/ 02</span><span>□ Empty</span></div>
+    <div><span>/ 03</span><span>□ Empty</span></div>
+    <div><span>/ 04</span><span>□ Empty</span></div>
+  </div>
+
+  <!-- ================= STATEMENT + FACTS ================= -->
+  <section class="statement reveal">
+    <p>Cleared out. <span class="outline">Building</span> again, properly.</p>
+  </section>
+
+  <section class="facts">
+    <div class="fact">
+      <div class="k">Role</div>
+      <div class="v">Front-End Developer</div>
+    </div>
+    <div class="fact">
+      <div class="k">Core stack</div>
+      <div class="v">React · TypeScript · Three.js</div>
+    </div>
+    <div class="fact">
+      <div class="k">Status</div>
+      <div class="v">■ Open to work</div>
+    </div>
+    <div class="fact">
+      <div class="k">Code</div>
+      <a class="v" href="https://github.com/amarjitmangarhia/helloamar" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer>
+    <div class="foot-grid mono">
+      <div>© 2026 Amar — helloamar</div>
+      <div class="hide-m muted">Black / White / Boxes / Lines</div>
+      <a href="#top">Back to top ↑</a>
+    </div>
+    <div class="giant" aria-hidden="true">AM<span class="outline">AR</span></div>
+  </footer>
+
+</div>
+
 <script>
+/* ============================================================
+   CONFIG — the easy-to-change part.
+   Name, particle behaviour, ticker words. Edit, save, done.
+   ============================================================ */
+var CONFIG = {
+  name: "AMAR",              // the word built from squares
+  projects: [],              // empty on purpose — Project 01 goes here when it is built
+  particleGap: 7,            // distance between squares (px, desktop)
+  particleSize: 4.6,         // square size (px)
+  mouseRadius: 95,           // how far the cursor pushes squares
+  spring: 0.055,             // how fast squares fly home
+  friction: 0.86,            // how much they glide
+  ticker: ["React","TypeScript","Three.js","WebGL","Project 01 — next","Open to work"]
+};
+
 (function(){
-  var NAME='Amar';
-  var c=document.getElementById('c'),ctx=c.getContext('2d');
-  var dpr=Math.min(window.devicePixelRatio||1,2),W=0,H=0,P=[],gap=8;
-  var m={x:-9999,y:-9999,r:120};
-  var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var COL=['#ff6b5b','#ff6b5b','#e8506f','#9b5de5','#111111'];
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- ticker ---------- */
+  var track = document.getElementById("tickerTrack");
+  var line = CONFIG.ticker.map(function(w){ return w + "  ■  "; }).join("");
+  track.innerHTML = "<span>" + line.repeat(3) + "</span><span>" + line.repeat(3) + "</span>";
+
+  /* ---------- clock (Eastern) ---------- */
+  var clock = document.getElementById("clock");
+  function tickClock(){
+    try{
+      var t = new Intl.DateTimeFormat("en-CA",{
+        timeZone:"America/Toronto",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false
+      }).format(new Date());
+      clock.textContent = "ET " + t;
+    }catch(e){ clock.textContent = "ET"; }
+  }
+  tickClock(); setInterval(tickClock,1000);
+
+  /* ---------- invert black / white ---------- */
+  var btn = document.getElementById("invertBtn");
+  btn.addEventListener("click",function(){
+    var on = document.documentElement.classList.toggle("inverted");
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    readColour();
+    if(reduced) drawStatic();
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  if("IntersectionObserver" in window && !reduced){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    },{threshold:0.12});
+    document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+  }else{
+    document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); });
+  }
+
+  /* ---------- particle name ---------- */
+  var canvas = document.getElementById("nameCanvas");
+  var ctx = canvas.getContext("2d");
+  var particles = [], W = 0, H = 0, colour = "#0a0a0a";
+  var mouse = {x:-9999, y:-9999};
+  var raf = null, running = false;
+
+  function readColour(){
+    colour = getComputedStyle(document.documentElement).getPropertyValue("--fg").trim() || "#0a0a0a";
+  }
 
   function build(){
-    W=window.innerWidth;H=window.innerHeight;
-    c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);c.style.width=W+'px';c.style.height=H+'px';
+    var rect = canvas.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = rect.width; H = rect.height;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    var off=document.createElement('canvas');off.width=W;off.height=H;
-    var o=off.getContext('2d');
-    var fs=Math.min(H*0.55,W*0.5);
-    var face='900 FSpx "Arial Black",Helvetica,Arial,sans-serif';
-    o.font=face.replace('FS',fs);
-    while(o.measureText(NAME).width>W*0.86&&fs>20){fs-=4;o.font=face.replace('FS',fs);}
-    o.textAlign='center';o.textBaseline='middle';o.fillStyle='#000';
-    o.fillText(NAME,W/2,H/2+fs*0.04);
-    gap=Math.max(4,Math.round(fs/34));
-    m.r=Math.max(80,fs*0.45);
-    var d=o.getImageData(0,0,W,H).data,T=[];
-    for(var y=0;y<H;y+=gap){for(var x=0;x<W;x+=gap){if(d[(y*W+x)*4+3]>128)T.push([x,y]);}}
-    for(var i=0;i<T.length;i++){
-      var p=P[i];
-      if(!p){
-        var a=Math.random()*6.283,r=Math.max(W,H)*(0.4+Math.random()*0.6);
-        p={x:W/2+Math.cos(a)*r,y:H/2+Math.sin(a)*r,vx:0,vy:0,ph:Math.random()*6.283,
-           col:COL[(Math.random()*COL.length)|0]};
-        P[i]=p;
-      }
-      p.tx=T[i][0];p.ty=T[i][1];
-      if(still){p.x=p.tx;p.y=p.ty;}
+
+    /* draw the name off-screen, sample its pixels */
+    var off = document.createElement("canvas");
+    off.width = Math.max(2,Math.round(W)); off.height = Math.max(2,Math.round(H));
+    var octx = off.getContext("2d");
+    var fontSize = Math.min(H * 0.92, W * 0.34);
+    octx.font = "900 " + fontSize + "px Archivo, Helvetica, Arial, sans-serif";
+    octx.textAlign = "center"; octx.textBaseline = "middle";
+    /* shrink to fit width with margins */
+    var tw = octx.measureText(CONFIG.name).width;
+    if(tw > W * 0.92){
+      fontSize = fontSize * (W * 0.92 / tw);
+      octx.font = "900 " + fontSize + "px Archivo, Helvetica, Arial, sans-serif";
     }
-    P.length=T.length;
+    octx.fillStyle = "#000";
+    octx.fillText(CONFIG.name, W/2, H/2 + fontSize*0.03);
+
+    var gap = W < 560 ? Math.max(5, CONFIG.particleGap - 2) : CONFIG.particleGap;
+    var data = octx.getImageData(0,0,off.width,off.height).data;
+    particles = [];
+    for(var y = gap/2; y < H; y += gap){
+      for(var x = gap/2; x < W; x += gap){
+        var i = ((Math.floor(y) * off.width) + Math.floor(x)) * 4;
+        if(data[i+3] > 128){
+          particles.push({
+            hx:x, hy:y,
+            x:x + (Math.random()-0.5)*60,
+            y:y + (Math.random()-0.5)*60,
+            vx:0, vy:0
+          });
+        }
+      }
+    }
+    readColour();
+    if(reduced){ drawStatic(); }
   }
 
-  function frame(t){
+  function drawStatic(){
     ctx.clearRect(0,0,W,H);
-    var s=Math.max(2,gap*0.62),r2=m.r*m.r;
-    for(var i=0;i<P.length;i++){
-      var p=P[i];
-      if(!still){
-        var dx=p.x-m.x,dy=p.y-m.y,d2=dx*dx+dy*dy;
-        if(d2<r2){var d=Math.sqrt(d2)||1,f=(1-d/m.r)*3.2;p.vx+=dx/d*f*4;p.vy+=dy/d*f*4;}
-        p.vx+=(p.tx+Math.sin(t/900+p.ph)*0.8-p.x)*0.055;
-        p.vy+=(p.ty+Math.cos(t/1100+p.ph)*0.8-p.y)*0.055;
-        p.vx*=0.86;p.vy*=0.86;p.x+=p.vx;p.y+=p.vy;
+    ctx.fillStyle = colour;
+    var s = CONFIG.particleSize;
+    particles.forEach(function(p){ ctx.fillRect(p.hx - s/2, p.hy - s/2, s, s); });
+  }
+
+  function step(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = colour;
+    var s = CONFIG.particleSize, R = CONFIG.mouseRadius, R2 = R*R;
+    for(var k = 0; k < particles.length; k++){
+      var p = particles[k];
+      var dx = p.x - mouse.x, dy = p.y - mouse.y;
+      var d2 = dx*dx + dy*dy;
+      if(d2 < R2 && d2 > 0.01){
+        var d = Math.sqrt(d2), f = (R - d) / R * 3.4;
+        p.vx += (dx/d) * f; p.vy += (dy/d) * f;
       }
-      ctx.fillStyle=p.col;
-      ctx.fillRect(p.x-s/2,p.y-s/2,s,s);
+      p.vx += (p.hx - p.x) * CONFIG.spring;
+      p.vy += (p.hy - p.y) * CONFIG.spring;
+      p.vx *= CONFIG.friction; p.vy *= CONFIG.friction;
+      p.x += p.vx; p.y += p.vy;
+      ctx.fillRect(p.x - s/2, p.y - s/2, s, s);
     }
-    if(!still)requestAnimationFrame(frame);
+    if(running) raf = requestAnimationFrame(step);
   }
 
-  function move(e){m.x=e.clientX;m.y=e.clientY;}
-  function leave(){m.x=m.y=-9999;}
-  function burst(e){
-    for(var i=0;i<P.length;i++){
-      var p=P[i],dx=p.x-e.clientX,dy=p.y-e.clientY,d=Math.sqrt(dx*dx+dy*dy)||1;
-      if(d<m.r*2.4){var f=(1-d/(m.r*2.4))*26;p.vx+=dx/d*f;p.vy+=dy/d*f;}
-    }
-  }
-  c.addEventListener('pointermove',move);
-  c.addEventListener('pointerdown',function(e){move(e);burst(e);});
-  c.addEventListener('pointerup',function(e){if(e.pointerType!=='mouse')leave();});
-  c.addEventListener('pointerleave',leave);
-  c.addEventListener('pointercancel',leave);
-  var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(build,150);});
+  function start(){ if(!running && !reduced){ running = true; raf = requestAnimationFrame(step); } }
+  function stop(){ running = false; if(raf) cancelAnimationFrame(raf); }
 
-  build();
-  if(still){frame(0);}else{requestAnimationFrame(frame);}
+  function setMouse(e){
+    var rect = canvas.getBoundingClientRect();
+    var cx = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+    var cy = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+    mouse.x = cx - rect.left; mouse.y = cy - rect.top;
+  }
+  canvas.addEventListener("mousemove", setMouse);
+  canvas.addEventListener("mouseleave", function(){ mouse.x = -9999; mouse.y = -9999; });
+  canvas.addEventListener("touchstart", setMouse, {passive:true});
+  canvas.addEventListener("touchmove", setMouse, {passive:true});
+  canvas.addEventListener("touchend", function(){ mouse.x = -9999; mouse.y = -9999; });
+
+  /* only animate while the hero is on screen */
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ en.isIntersecting ? start() : stop(); });
+    },{threshold:0.02}).observe(canvas);
+  }else{ start(); }
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(build, 160);
+  });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){
+    readColour(); if(reduced) drawStatic();
+  });
+
+  /* wait for Archivo so the sampled name has the right shape */
+  if(document.fonts && document.fonts.ready){
+    document.fonts.ready.then(function(){ build(); start(); });
+  }
+  build(); start();
 })();
 </script>
 </body>
