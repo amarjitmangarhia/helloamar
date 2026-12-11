@@ -1,49 +1,95 @@
-# 3D Brutalist Portfolio — START HERE
+<div align="center">
 
-A personal portfolio: a light home page with an interactive particle scene, plus a Projects hub of 7 interactive 3D pieces.
-The `prototype.html` files are **design references** (working HTML). The goal is to rebuild them in Vite + React + TypeScript + React Three Fiber + Tailwind (see `docs/TECH_STACK.md`).
+`AMARJIT SINGH — FRONT-END DEVELOPER`
 
-## For Claude / next session (saves tokens)
-1. Read **this file** and **`PROGRESS.md`** only.
-2. Then read just the folder you're working on (`SPEC.md`, and `prototype.html` only if you need the scene code).
-3. Do NOT re-read `docs/_original/` — it is the untouched full handoff, kept for reference.
-4. After each chunk of work, update `PROGRESS.md` and re-zip.
+# I build interfaces<br/>you can play with.
 
-## Folder map
-```
-3d-portfolio/
-├── README.md                  ← you are here
-├── PROGRESS.md                ← what's done / what's next (update every session)
-├── app/                       ← the REAL site (run this)
-├── _shared/
-│   └── support.js             ← runtime the prototypes need (one copy for all)
-├── docs/                      ← shared rules, split by topic
-│   ├── 01_OVERVIEW_AND_SITEMAP.md
-│   ├── 02_DESIGN_TOKENS.md        colours, type, spacing
-│   ├── 03_SHARED_COMPONENTS.md    nav, cards, HUD, preview mode
-│   ├── 04_SCROLL_STORY_ENGINE.md  shared by 4 story pages
-│   ├── 05_FORMATTERS_A11Y_PERF.md
-│   ├── 06_CONTENT_PLACEHOLDERS.md things to replace with real info
-│   ├── TECH_STACK.md
-│   ├── DEPLOYMENT.md              free hosting (Cloudflare Pages)
-│   └── _original/HANDOFF_README.md
-├── pages/
-│   ├── home/                  route /
-│   └── projects-hub/          route /projects
-└── projects/                  (grouped by category, one folder per project)
-    ├── 01-space/     cosmic-zoom, black-hole
-    ├── 02-ocean/     the-deep, weather-globe
-    ├── 03-aliens/    fermi-paradox
-    ├── 04-ancient/   pyramid-builder
-    └── 05-play/      particle-type
-```
-Every page/project folder has the same two files:
-- `prototype.html` — the working design reference (open in Chrome; links between pages still work)
-- `SPEC.md` — that page's spec, route, theme and notes
+<sub>REACT &nbsp;·&nbsp; TYPESCRIPT &nbsp;·&nbsp; THREE.JS &nbsp;·&nbsp; INTERACTIVE 3D</sub>
 
-## Story chain (the "Next" buttons)
-Cosmic Zoom → The Deep → Fermi Paradox → Black Hole → Cosmic Zoom
+<br/>
 
-## The real app
-`app/` — the Vite + React + R3F project. Run with `cd app && npm install && npm run dev` (see `app/README.md`).
-Built so far: foundation + Home. Projects are added one at a time (see `PROGRESS.md`).
+[![Portfolio](https://img.shields.io/badge/PORTFOLIO-000000?style=flat-square&logo=googlechrome&logoColor=white)](https://helloamar.com)
+[![GitHub](https://img.shields.io/badge/GITHUB-ffffff?style=flat-square&logo=github&logoColor=black)](https://github.com/amarjitmangarhia)
+[![Open to work](https://img.shields.io/badge/OPEN_TO_WORK-000000?style=flat-square)](https://helloamar.com/contact)
+
+</div>
+
+---
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+### `01 / NOW`
+
+Building **helloamar** — a portfolio of interactive 3D pieces.
+
+</td>
+<td width="33%" valign="top">
+
+### `02 / FOCUS`
+
+Front-end development, motion, shaders and clean minimal design.
+
+</td>
+<td width="33%" valign="top">
+
+### `03 / OPEN TO`
+
+Front-end developer roles and interesting collaborations.
+
+</td>
+</tr>
+</table>
+
+### `STACK`
+
+![React](https://img.shields.io/badge/REACT-000000?style=flat-square&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TYPESCRIPT-ffffff?style=flat-square&logo=typescript&logoColor=black)
+![Three.js](https://img.shields.io/badge/THREE.JS-000000?style=flat-square&logo=threedotjs&logoColor=white)
+![Vite](https://img.shields.io/badge/VITE-ffffff?style=flat-square&logo=vite&logoColor=black)
+![Tailwind CSS](https://img.shields.io/badge/TAILWIND-000000?style=flat-square&logo=tailwindcss&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JAVASCRIPT-ffffff?style=flat-square&logo=javascript&logoColor=black)
+
+---
+
+### `SELECTED WORK`
+
+| # | Project | What it is |
+|:--|:--|:--|
+| 01 | **[helloamar](https://github.com/amarjitmangarhia/helloamar)** | Personal portfolio — 7 interactive 3D pieces in one site |
+| 02 | **Cosmic Zoom / Black Hole** | Space, scale and a ray-traced black hole shader |
+| 03 | **The Deep / Weather Globe** | Ocean depth story and a live weather globe |
+| 04 | **Fermi Paradox** | Interactive story about life in the universe |
+| 05 | **Pyramid Builder / Particle Type** | Build a pyramid, type with particles |
+
+---
+
+<table>
+<tr>
+<td width="33%" align="center">
+
+**01**<br/>
+<sub>KEEP IT SIMPLE</sub>
+
+</td>
+<td width="33%" align="center">
+
+**02**<br/>
+<sub>MAKE IT INTERACTIVE</sub>
+
+</td>
+<td width="33%" align="center">
+
+**03**<br/>
+<sub>SHIP, THEN IMPROVE</sub>
+
+</td>
+</tr>
+</table>
+
+---
+
+<div align="center">
+<sub>AMAR &nbsp;—&nbsp; LESS, BUT BETTER. &nbsp;·&nbsp; <a href="https://helloamar.com">HELLOAMAR.COM</a></sub>
+</div>
